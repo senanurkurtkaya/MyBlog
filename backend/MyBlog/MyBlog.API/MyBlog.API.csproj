@@ -22,6 +22,7 @@
   <ItemGroup>
     <ProjectReference Include="..\MyBlog.Business\MyBlog.Business.csproj" />
     <ProjectReference Include="..\MyBlog.Data\MyBlog.Data.csproj" />
+    <ProjectReference Include="..\MyBlog.Infrastructure\MyBlog.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>

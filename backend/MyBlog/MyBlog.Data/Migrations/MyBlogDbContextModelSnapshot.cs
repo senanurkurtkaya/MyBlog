@@ -141,10 +141,21 @@ namespace MyBlog.Data.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<int?>("Height")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("integer");
+
                     b.Property<string>("OriginalFileName")
                         .IsRequired()
                         .HasMaxLength(255)
                         .HasColumnType("character varying(255)");
+
+                    b.Property<string>("Sha256")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
 
                     b.Property<long>("SizeInBytes")
                         .HasColumnType("bigint");
@@ -157,7 +168,13 @@ namespace MyBlog.Data.Migrations
                     b.Property<DateTime?>("UpdatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<int?>("Width")
+                        .HasColumnType("integer");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("Sha256")
+                        .IsUnique();
 
                     b.HasIndex("StorageKey")
                         .IsUnique();
@@ -241,6 +258,21 @@ namespace MyBlog.Data.Migrations
                     b.ToTable("PostCategories");
                 });
 
+            modelBuilder.Entity("MyBlog.Domain.Models.Posts.PostMedia", b =>
+                {
+                    b.Property<Guid>("PostId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("MediaFileId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("PostId", "MediaFileId");
+
+                    b.HasIndex("MediaFileId");
+
+                    b.ToTable("PostMedia");
+                });
+
             modelBuilder.Entity("MyBlog.Domain.Models.Analytics.PostVisit", b =>
                 {
                     b.HasOne("MyBlog.Domain.Models.Posts.Post", null)
@@ -264,12 +296,12 @@ namespace MyBlog.Data.Migrations
                     b.HasOne("MyBlog.Domain.Models.Media.MediaFile", null)
                         .WithMany()
                         .HasForeignKey("CoverImageId")
-                        .OnDelete(DeleteBehavior.SetNull);
+                        .OnDelete(DeleteBehavior.Restrict);
                 });
 
             modelBuilder.Entity("MyBlog.Domain.Models.Posts.PostCategory", b =>
                 {
-                    b.HasOne("MyBlog.Domain.Models.Categories.Category", null)
+                    b.HasOne("MyBlog.Domain.Models.Categories.Category", "Category")
                         .WithMany()
                         .HasForeignKey("CategoryId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -280,11 +312,30 @@ namespace MyBlog.Data.Migrations
                         .HasForeignKey("PostId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Category");
+                });
+
+            modelBuilder.Entity("MyBlog.Domain.Models.Posts.PostMedia", b =>
+                {
+                    b.HasOne("MyBlog.Domain.Models.Media.MediaFile", null)
+                        .WithMany()
+                        .HasForeignKey("MediaFileId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("MyBlog.Domain.Models.Posts.Post", null)
+                        .WithMany("PostMedia")
+                        .HasForeignKey("PostId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("MyBlog.Domain.Models.Posts.Post", b =>
                 {
                     b.Navigation("PostCategories");
+
+                    b.Navigation("PostMedia");
                 });
 #pragma warning restore 612, 618
         }

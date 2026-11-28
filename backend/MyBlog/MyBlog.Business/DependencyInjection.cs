@@ -1,6 +1,8 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using MyBlog.Business.Categories;
+using MyBlog.Business.Media.Processing;
 using MyBlog.Business.Posts;
+using MyBlog.Business.Media;
 
 namespace MyBlog.Business
 {
@@ -10,6 +12,7 @@ namespace MyBlog.Business
         {
             services.AddScoped<ICategoryService, CategoryService>();
             services.AddScoped<IPostService, PostService>();
+            services.AddScoped<IMediaService ,MediaService>();
             return services;
         }
     }

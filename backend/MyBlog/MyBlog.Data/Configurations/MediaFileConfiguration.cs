@@ -18,8 +18,11 @@ namespace MyBlog.Data.Configurations
             builder.Property(x => x.StorageKey).IsRequired().HasMaxLength(500);
             builder.Property(x =>x.ContentType).IsRequired().HasMaxLength(100);
             builder.Property(x => x.AltText).HasMaxLength(500);
-
+            builder.Property(x => x.Sha256).IsRequired().HasMaxLength(64);
+            
             builder.HasIndex(x => x.StorageKey).IsUnique();
+            builder.HasIndex(x => x.Sha256).IsUnique();
+
         }
     }
 }

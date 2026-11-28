@@ -11,6 +11,10 @@ namespace MyBlog.Domain.Models.Posts
     public class Post
     {
         private readonly List<PostCategory> _postCategories=new List<PostCategory>();
+
+        private readonly List<PostMedia> _postMedia = new List<PostMedia>();
+
+        public IReadOnlyCollection<PostMedia> PostMedia => _postMedia.AsReadOnly();
         public IReadOnlyCollection<PostCategory> PostCategories => _postCategories.AsReadOnly();
         public Guid Id { get; private set; }
 
@@ -174,6 +178,40 @@ namespace MyBlog.Domain.Models.Posts
             }
             _postCategories.Remove(postCategory);
             UpdatedAtUtc = DateTime.UtcNow;
+        }
+        
+        public void SyncMedia(IEnumerable<Guid> mediaFileIds)
+        {
+            ArgumentNullException.ThrowIfNull(mediaFileIds);
+
+            var requestedIds = mediaFileIds.ToHashSet();
+            if (requestedIds.Contains(Guid.Empty))
+            {
+                throw new ArgumentException("Medya Kimliği boş olamaz",nameof(mediaFileIds));
+            }
+
+            var removedMedia = _postMedia.Where(media => !requestedIds.Contains(media.MediaFileId)).ToList();
+            var hasChanges = removedMedia.Count > 0 ||
+                                     requestedIds.Any(mediaFileId => 
+                                     !_postMedia.Any(media => media.MediaFileId == mediaFileId));
+
+            foreach (var  media in removedMedia)
+            {
+                _postMedia.Remove(media);
+            }
+
+            foreach (var mediaFileId in requestedIds)
+            {
+                if (!_postMedia.Any(media => media.MediaFileId == mediaFileId))
+                {
+                    _postMedia.Add(new PostMedia(Id, mediaFileId));
+                }
+
+            }
+            if (hasChanges)
+            {
+                UpdatedAtUtc = DateTime.UtcNow;
+            }
         }
     }
 }

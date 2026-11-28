@@ -25,6 +25,7 @@ namespace MyBlog.Data.Contexts
         public DbSet<MediaFile> MediaFiles => Set<MediaFile>();
         public DbSet<PostVisit> PostVisits => Set<PostVisit>();
 
+        public DbSet<PostMedia>PostMedia => Set<PostMedia>();
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);

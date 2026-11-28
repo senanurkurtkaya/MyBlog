@@ -2,6 +2,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using MyBlog.Data.Contexts;
 using MyBlog.Data.Repositories.Categories;
+using MyBlog.Data.Repositories.Media;
 using MyBlog.Data.Repositories.Posts;
 using MyBlog.Data.UnitOfWork;
 
@@ -19,6 +20,7 @@ namespace MyBlog.Data
             services.AddScoped<ICategoryRepository, CategoryRepository>();
             services.AddScoped<IPostRepository, PostRepository>();
             services.AddScoped<IUnitOfWork, MyBlog.Data.UnitOfWork.UnitOfWork>();
+            services.AddScoped<IMediaRepository , MediaRepository>();
             return services;
         }
 
