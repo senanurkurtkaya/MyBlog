@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
-VisualStudioVersion = 17.14.37628.2 d17.14
+VisualStudioVersion = 17.14.37628.2
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MyBlog.API", "MyBlog.API\MyBlog.API.csproj", "{8E398A16-105E-4E48-A841-4B564A8C37C1}"
 EndProject
@@ -12,6 +12,8 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MyBlog.Domain", "MyBlog.Domain\MyBlog.Domain.csproj", "{461E3AB5-FA5A-4602-B1C7-979C2FF04C03}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MyBlog.AdminAPI", "MyBlog.AdminAPI\MyBlog.AdminAPI.csproj", "{F260C71F-76C6-4EC8-8633-524BF366AAEE}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MyBlog.Infrastructure", "MyBlog.Infrastructure\MyBlog.Infrastructure.csproj", "{013234E2-81D4-48F5-845A-3488DD567F66}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -39,6 +41,10 @@ Global
 		{F260C71F-76C6-4EC8-8633-524BF366AAEE}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{F260C71F-76C6-4EC8-8633-524BF366AAEE}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{F260C71F-76C6-4EC8-8633-524BF366AAEE}.Release|Any CPU.Build.0 = Release|Any CPU
+		{013234E2-81D4-48F5-845A-3488DD567F66}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{013234E2-81D4-48F5-845A-3488DD567F66}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{013234E2-81D4-48F5-845A-3488DD567F66}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{013234E2-81D4-48F5-845A-3488DD567F66}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

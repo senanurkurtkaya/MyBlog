@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using MyBlog.Business.Categories.Dtos;
+using MyBlog.Business.Media.Dtos;
 
 namespace MyBlog.Business.Posts.Dtos
 {
@@ -27,6 +28,7 @@ namespace MyBlog.Business.Posts.Dtos
         public int ReadingTimeMinutes { get; set; }
 
         public List<CategoryDto> Categories { get; set; } = new();
+        public Dictionary<string , MediaDimensionsDto>Media { get; init; }=new();
     }
 
 }

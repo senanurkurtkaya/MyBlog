@@ -1,10 +1,13 @@
 ﻿using MyBlog.Business.Categories.Dtos;
+using MyBlog.Business.Media.Markdown;
 using MyBlog.Business.Posts.Dtos;
+using MyBlog.Data.Repositories.Categories;
+using MyBlog.Data.Repositories.Media;
 using MyBlog.Data.Repositories.Posts;
 using MyBlog.Data.UnitOfWork;
 using MyBlog.Domain.Enums;
+using MyBlog.Domain.Models.Media;
 using MyBlog.Domain.Models.Posts;
-using MyBlog.Data.Repositories.Categories;
 
 namespace MyBlog.Business.Posts
 {
@@ -13,13 +16,14 @@ namespace MyBlog.Business.Posts
         private readonly IPostRepository _postRepository;
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICategoryRepository _categoryRepository;
+        private readonly IMediaRepository _mediaRepository;
 
-        public PostService(IPostRepository postRepository, IUnitOfWork unitOfWork,ICategoryRepository categoryRepository)
+        public PostService(IPostRepository postRepository, IUnitOfWork unitOfWork,ICategoryRepository categoryRepository,IMediaRepository mediaRepository)
         {
             _postRepository = postRepository;
             _unitOfWork = unitOfWork;
             _categoryRepository = categoryRepository;
-
+            _mediaRepository = mediaRepository;
         }
 
         public async Task<Guid> CreateAsync(
@@ -62,6 +66,10 @@ namespace MyBlog.Business.Posts
                 post.AddCategory(categoryId);
             }
 
+            await SyncPostMediaAsync(post , cancellationToken);
+
+            await SetCoverImageAsync(post , dto.CoverImageId ,cancellationToken);
+            SetPostSeo(post , dto.SeoTitle ,dto.SeoDescription);
             _postRepository.Add(post);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
             return post.Id;
@@ -94,6 +102,19 @@ namespace MyBlog.Business.Posts
                 return null;
             }
 
+            var storageKeys = MarkdownMediaExtractor.ExtractStorageKeys(post.ContentMarkdown);
+            var mediaFiles = await _mediaRepository.GetByStorageKeysAsync(storageKeys,cancellationToken);
+            var imageFiles = mediaFiles.Where(media =>
+                  media.Kind == MediaKind.Image &&
+                  media.Width.HasValue &&
+                  media.Height.HasValue);
+
+            var mediaDimensions = imageFiles.ToDictionary(media => "/media/" + media.StorageKey , media => new MediaDimensionsDto
+            {
+                Width =media.Width.Value,
+                Height =media.Height.Value,
+            });
+
             return new PostDetailDto
             {
                 
@@ -110,6 +131,7 @@ namespace MyBlog.Business.Posts
                 SeoDescription = post.SeoDescription,
                 SeoTitle = post.SeoTitle ,
                 ReadingTimeMinutes = ReadingTimeCalculator.Calculate(post.ContentMarkdown),
+                Media = mediaDimensions,
                 Categories = post.PostCategories.Select(pc => new CategoryDto
                 {
                     Id = pc.CategoryId,
@@ -213,6 +235,12 @@ namespace MyBlog.Business.Posts
             {
                 post.AddCategory(categoryId);
             }
+
+            await SyncPostMediaAsync(post, cancellationToken);
+
+            await SetCoverImageAsync(post, dto.CoverImageId, cancellationToken);
+
+            SetPostSeo(post, dto.SeoTitle, dto.SeoDescription);
 
             await _unitOfWork.SaveChangesAsync(cancellationToken);
             return true;
@@ -433,6 +461,61 @@ namespace MyBlog.Business.Posts
                 Page = query.Page,
                 PageSize = query.PageSize,
             };
+        }
+
+        private async Task SyncPostMediaAsync(Post post,CancellationToken cancellationToken)
+        {
+            var storageKeys = MarkdownMediaExtractor.ExtractStorageKeys(post.ContentMarkdown);
+            var mediaFiles = await _mediaRepository.GetByStorageKeysAsync(storageKeys, cancellationToken);
+
+            if(mediaFiles.Count != storageKeys.Count)
+            {
+                throw new ArgumentException("Yazı içeriginde bulunamayan medya bağlantıları var");
+            }
+            post.SyncMedia(mediaFiles.Select(media => media.Id));
+        }
+
+        private async Task SetCoverImageAsync(Post post , Guid? coverImageId ,CancellationToken cancellationToken)
+        {
+            if (!coverImageId.HasValue)
+            {
+                post.ChangeCoverImage(null);
+            return;
+            }
+
+            if(coverImageId.Value == Guid.Empty)
+            {
+                throw new ArgumentException("Kapak Görseli kimliği boş GUID olamaz.",nameof(coverImageId));
+            }
+            var mediaFile = await _mediaRepository.GetByIdAsync(coverImageId.Value , cancellationToken);
+
+            if(mediaFile == null)
+            {
+                throw new ArgumentException("Kapak Görseli bulunamadı", nameof(coverImageId));
+            }
+            if(mediaFile.Kind != MediaKind.Image)
+            {
+                throw new ArgumentException("Kapak olarak yalnızca görsel seçilebilir.", nameof(coverImageId));
+            }
+            post.ChangeCoverImage(mediaFile.Id);
+
+        }
+
+        private static void SetPostSeo(Post post , string? seoTitle ,string? seoDescription)
+        {
+            seoTitle = seoTitle?.Trim();
+            seoDescription = seoDescription?.Trim();
+
+            if(seoTitle != null && seoTitle.Length > 200)
+            {
+                throw new ArgumentException("SEO başlığı en fazla 200 karakter olabilir", nameof(seoTitle));
+            }
+            if (seoDescription != null && seoDescription.Length > 500)
+            {
+                throw new ArgumentException("SEO açıklaması en fazla 500 karakter olabilir.", nameof(seoDescription));
+            }
+            post.ChangeSeo(seoTitle, seoDescription);
+
         }
     }
 }

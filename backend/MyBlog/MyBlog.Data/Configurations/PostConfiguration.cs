@@ -23,7 +23,9 @@ namespace MyBlog.Data.Configurations
             builder.Property(x =>x.SeoDescription).HasMaxLength(500);
             builder.Property(x =>x.ContentMarkdown).IsRequired();
             builder.Navigation(x => x.PostCategories).UsePropertyAccessMode(PropertyAccessMode.Field);
-            builder.HasOne<MediaFile>().WithMany().HasForeignKey(x => x.CoverImageId).OnDelete(DeleteBehavior.SetNull);
+            builder.HasOne<MediaFile>().WithMany().HasForeignKey(x => x.CoverImageId).OnDelete(DeleteBehavior.Restrict);
+
+            builder.Navigation(x => x.PostMedia).UsePropertyAccessMode(PropertyAccessMode.Field);
         }
     }
 }

@@ -48,6 +48,7 @@ namespace MyBlog.Data.Repositories.Posts
             return _dbContext.Posts
                 .Include(post => post.PostCategories)
                 .ThenInclude(postCategory => postCategory.Category)
+                .Include(post => post.PostMedia)
                 .FirstOrDefaultAsync(
                     post => post.Id == id,
                     cancellationToken);

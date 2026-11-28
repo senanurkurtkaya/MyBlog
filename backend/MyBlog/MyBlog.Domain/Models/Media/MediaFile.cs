@@ -1,4 +1,5 @@
-﻿using System;
+﻿using MyBlog.Domain.Enums;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -15,11 +16,16 @@ namespace MyBlog.Domain.Models.Media
         public long SizeInBytes { get; private set; }
 
         public string? AltText { get; private set; }
+        public int? Width { get; private set; }
+        public int? Height { get; private set; }
+        public string Sha256 { get; private set; } = string.Empty;
+        public MediaKind Kind { get; private set; }
         public DateTime CreatedAtUtc { get; private set; }
         public DateTime? UpdatedAtUtc { get; private set; }
 
 
-        public MediaFile(string originalFileName, string storageKey, string contentType,long sizeInBytes ,string? altText)
+
+        public MediaFile(string originalFileName, string storageKey, string contentType,long sizeInBytes, string? altText, int? width,int? height,string sha256, MediaKind kind)
         {
             if (string.IsNullOrWhiteSpace(originalFileName))
             {
@@ -37,11 +43,56 @@ namespace MyBlog.Domain.Models.Media
             {
                 throw new ArgumentOutOfRangeException(nameof(sizeInBytes),"Dosya boyutu sıfırdan büyük olmalıdır.");
             }
+            if (string.IsNullOrWhiteSpace(sha256))
+            {
+                throw new ArgumentException("Dosya hash değeri boş olamaz.", nameof(sha256));
+            }
+            
+            var normalizedSha256 =sha256.Trim().ToLowerInvariant();
+            if(normalizedSha256.Length != 64)
+            {
+                throw new ArgumentException("Dosya hash değeri 64 karakter olmalıdır", nameof(sha256));
+            }
+
+            if(normalizedSha256.Any(character => !Uri.IsHexDigit(character)))
+            {
+                throw new ArgumentException("Dosya hash değeri yalnızca hexadecimal karakterler içermelidir.", nameof(sha256));
+            }
+
+            if(!Enum.IsDefined(kind))
+            {
+                throw new ArgumentException("Geçersiz medya türü.", nameof(kind));
+            }
+            if (kind == MediaKind.Image )
+            {
+                if(!width.HasValue || width.Value <= 0)
+                {
+                    throw new ArgumentException("Görsel genişliği sıfırdan büyük olmalıdır.", nameof(width));
+                }
+
+                if(!height.HasValue || height.Value <= 0)
+                {
+                    throw new ArgumentException("Görsel yüksekliği sıfırdan büyük olmalıdır.", nameof(height));
+                }
+            }
+
+            if (kind == MediaKind.Pdf)
+            {
+                if(width.HasValue || height.HasValue)
+                {
+                    throw new ArgumentException("PDF dosyalarında genişlik ve yükseklik boş olmalıdır.");
+                }
+            }
+
             Id = Guid.NewGuid();
             OriginalFileName = originalFileName.Trim();
             StorageKey = storageKey.Trim();
             ContentType = contentType.Trim();
             SizeInBytes = sizeInBytes;
+            Width = width;
+            Height = height;
+            Sha256 = normalizedSha256;
+            Kind = kind;
 
             if (string.IsNullOrWhiteSpace(altText))
             {
@@ -59,6 +110,7 @@ namespace MyBlog.Domain.Models.Media
             if (string.IsNullOrWhiteSpace(altText))
             {
                 AltText = null;
+                
             }
             else
             {
