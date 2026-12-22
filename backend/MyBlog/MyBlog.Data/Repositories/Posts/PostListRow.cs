@@ -1,4 +1,5 @@
 ﻿using MyBlog.Domain.Enums;
+using MyBlog.Domain.Models.Media;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -19,6 +20,7 @@ namespace MyBlog.Data.Repositories.Posts
         public DateTime? UpdatedAtUtc { get; set; }
 
         public string ContentMarkdown { get; set; } = string.Empty;
+        public MediaFile? CoverImage { get; set; }
         public List<PostCategoryRow> Categories { get; set; } = new();
     }
 }

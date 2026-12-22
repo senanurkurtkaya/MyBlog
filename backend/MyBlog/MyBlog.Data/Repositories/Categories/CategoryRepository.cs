@@ -42,6 +42,12 @@ namespace MyBlog.Data.Repositories.Categories
            return await _dbContext.Categories.FirstOrDefaultAsync(x=>x.Id == id, cancellationToken);
         }
 
+        public async Task<Category?> GetBySlugAsync(string slug, CancellationToken cancellationToken = default)
+        {
+            return await _dbContext.Categories.AsNoTracking().FirstOrDefaultAsync(x => x.Slug == slug, cancellationToken);
+            
+        }
+
         public void Remove(Category category)
         {
             _dbContext.Categories.Remove(category);

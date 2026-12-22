@@ -14,6 +14,7 @@ namespace MyBlog.Business.Posts.Dtos
         public DateTime CreatedAtUtc { get; set; }
         public DateTime? UpdatedAtUtc { get; set; }
         public int ReadingTimeMinutes { get; set; }
+        public CoverImageDto? CoverImage { get; set; }
         public List<CategoryDto> Categories { get; set; } = new();
     }
 }

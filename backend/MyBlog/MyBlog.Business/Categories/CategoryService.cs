@@ -45,7 +45,14 @@ namespace MyBlog.Business.Categories
                 throw new ArgumentException("Kategori slug'ı en fazla 200 karakter olabilir");
             }
 
-           var slugExists = 
+
+            if (dto.Description != null && dto.Description.Trim().Length >500)
+            {
+                throw new ArgumentException("Kategori açıklaması en fazla 500 karakter olabilir");
+            }
+
+
+            var slugExists = 
             await _categoryRepository.ExistsBySlugAsync(slug ,cancellation);
 
             if (slugExists)
@@ -55,6 +62,7 @@ namespace MyBlog.Business.Categories
             var category = new Category(name ,slug);
 
             category.ChangeColor(dto.Color);
+            category.ChangeDescription(dto.Description);
             category.ChangeDisplayOrder(dto.DisplayOrder);
 
          _categoryRepository.Add(category);
@@ -84,6 +92,7 @@ namespace MyBlog.Business.Categories
                 Id = x.Id,
                 Name = x.Name,
                 Slug = x.Slug,
+                Description = x.Description,
                 Color = x.Color,
                 DisplayOrder = x.DisplayOrder,
             }).ToList();
@@ -104,9 +113,34 @@ namespace MyBlog.Business.Categories
             dto.Name =category.Name;
             dto.Slug =category.Slug;
             dto.Color = category.Color;
+            dto.Description = category.Description;
             dto.DisplayOrder = category.DisplayOrder;
             return dto;
 
+        }
+
+        public async Task<CategoryDto?> GetBySlugAsync(string slug, CancellationToken cancellationToken = default)
+        {
+            if (string.IsNullOrWhiteSpace(slug))
+            {
+                return null;
+            }
+
+            var category = await _categoryRepository.GetBySlugAsync(slug.Trim(), cancellationToken);
+
+            if (category == null)
+            {
+                return null;
+            }
+
+            var dto = new CategoryDto();
+            dto.Id = category.Id;
+            dto.Name = category.Name;
+            dto.Slug = category.Slug;
+            dto.Color = category.Color;
+            dto.Description = category.Description;
+            dto.DisplayOrder = category.DisplayOrder;
+            return dto;
         }
 
         public async Task<bool> UpdateAsync(Guid id, UpdateCategoryDto dto, CancellationToken cancellationToken = default)
@@ -133,7 +167,12 @@ namespace MyBlog.Business.Categories
             {
                 throw new ArgumentException("Kategori slug'ı en fazla 200 karakter olabilir");
             }
-          
+
+            if (dto.Description != null && dto.Description.Trim().Length >500)
+            {
+                throw new ArgumentException("Kategori açıklaması en fazla 500 karakter olabilir");
+            }
+
             var category = await   _categoryRepository.GetByIdAsync(id, cancellationToken);
 
             if(category == null)
@@ -156,6 +195,7 @@ namespace MyBlog.Business.Categories
             }
             category.ChangeName(name);
             category.ChangeColor(dto.Color);
+            category.ChangeDescription(dto.Description);
             category.ChangeDisplayOrder(dto.DisplayOrder);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
             return true;

@@ -13,7 +13,8 @@ namespace MyBlog.Business.Categories.Dtos
         public string Name { get; set; } = string.Empty;
         public string Slug { get; set; } = string.Empty;
         public string? Color { get; set; }
+        public string? Description { get; set; }
         public int DisplayOrder { get; set; }
-        public List<CategoryDto> Categories { get; set; } = new();
+     
     }
 }

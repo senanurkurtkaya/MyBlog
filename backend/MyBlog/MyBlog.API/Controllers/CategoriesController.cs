@@ -39,5 +39,21 @@ namespace MyBlog.API.Controllers
 
             return Ok(category);
         }
+
+        [HttpGet("{slug}")]
+        public async Task<IActionResult> GetBySlug(
+            string slug,
+            CancellationToken cancellationToken)
+        {
+            var category = await _categoryService.GetBySlugAsync(
+                slug, cancellationToken);
+
+            if (category == null)
+            {
+                return NotFound();
+            }
+
+            return Ok(category);
+        }
     }
 }
