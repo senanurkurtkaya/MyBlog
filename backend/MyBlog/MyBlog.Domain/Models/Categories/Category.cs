@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -13,6 +14,7 @@ namespace MyBlog.Domain.Models.Categories
         public string Slug { get;private set; }
         public string? Color { get; private set; }
         public int DisplayOrder { get; private set; }
+        public  string? Description { get; private set; }
         public DateTime CreatedAtUtc { get; private set; }
         public DateTime? UpdatedAtUtc { get; private set; }
 
@@ -90,6 +92,19 @@ namespace MyBlog.Domain.Models.Categories
 
            
                 Color = normalizedColor;
+            }
+            UpdatedAtUtc = DateTime.UtcNow;
+        }
+
+        public void ChangeDescription(string? description)
+        {
+            if (string.IsNullOrWhiteSpace(description))
+            {
+                Description = null;
+            }
+            else
+            {
+                Description = description.Trim();
             }
             UpdatedAtUtc = DateTime.UtcNow;
         }

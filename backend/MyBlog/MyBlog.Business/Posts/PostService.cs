@@ -115,6 +115,14 @@ namespace MyBlog.Business.Posts
                 Height =media.Height.Value,
             });
 
+            CoverImageDto? coverImage = null;
+
+            if (post.CoverImageId.HasValue)
+            {
+                var coverMedia = await _mediaRepository.GetByIdAsync(post.CoverImageId.Value, cancellationToken);
+                coverImage = ToCoverImageDto(coverMedia);
+            }
+
             return new PostDetailDto
             {
                 
@@ -128,6 +136,7 @@ namespace MyBlog.Business.Posts
                 Id = post.Id,
                 CreatedAtUtc = post.CreatedAtUtc,
                 CoverImageId = post.CoverImageId,
+                CoverImage =coverImage,
                 SeoDescription = post.SeoDescription,
                 SeoTitle = post.SeoTitle ,
                 ReadingTimeMinutes = ReadingTimeCalculator.Calculate(post.ContentMarkdown),
@@ -443,6 +452,7 @@ namespace MyBlog.Business.Posts
                 CreatedAtUtc = post.CreatedAtUtc,
                 UpdatedAtUtc = post.UpdatedAtUtc,
                 ReadingTimeMinutes = ReadingTimeCalculator.Calculate(post.ContentMarkdown),
+                CoverImage = ToCoverImageDto(post.CoverImage),
 
                 Categories = post.Categories.Select(category => new CategoryDto
                 {
@@ -515,7 +525,22 @@ namespace MyBlog.Business.Posts
                 throw new ArgumentException("SEO açıklaması en fazla 500 karakter olabilir.", nameof(seoDescription));
             }
             post.ChangeSeo(seoTitle, seoDescription);
+        }
 
+        private static CoverImageDto? ToCoverImageDto(MediaFile? mediaFile)
+        {
+            if (mediaFile == null || !mediaFile.Width.HasValue || !mediaFile.Height.HasValue)
+            {
+                return null;
+            }
+
+            return new CoverImageDto
+            {
+                Url = "/media/" + mediaFile.StorageKey,
+                Width = mediaFile.Width.Value,
+                Height = mediaFile.Height.Value,
+                AltText = mediaFile.AltText
+            };
         }
     }
 }

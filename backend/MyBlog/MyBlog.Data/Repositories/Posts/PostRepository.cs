@@ -188,6 +188,7 @@ namespace MyBlog.Data.Repositories.Posts
                     CreatedAtUtc = post.CreatedAtUtc,
                     UpdatedAtUtc = post.UpdatedAtUtc,
                     ContentMarkdown = post.ContentMarkdown,
+                    CoverImage = _dbContext.MediaFiles.FirstOrDefault(media => media.Id == post.CoverImageId),
 
                     Categories = post.PostCategories
                         .Select(postCategory => new PostCategoryRow

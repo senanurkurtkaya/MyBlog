@@ -14,6 +14,8 @@ namespace MyBlog.Business.Categories
 
         public Task<CategoryDto?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default );
 
+        public Task<CategoryDto?> GetBySlugAsync(string slug, CancellationToken cancellationToken = default);
+
         public Task<bool> UpdateAsync(Guid id, UpdateCategoryDto dto, CancellationToken cancellationToken = default);
 
         public Task<bool> DeleteAsync(Guid id, CancellationToken cancellationToken = default);

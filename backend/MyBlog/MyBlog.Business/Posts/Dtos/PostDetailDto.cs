@@ -22,6 +22,8 @@ namespace MyBlog.Business.Posts.Dtos
         public PostStatus  Status { get; set; }
         public Guid? CoverImageId { get; set; }
 
+        public CoverImageDto? CoverImage { get; set; }
+
         public string? SeoTitle { get; set; }
         public string? SeoDescription { get; set; }
 

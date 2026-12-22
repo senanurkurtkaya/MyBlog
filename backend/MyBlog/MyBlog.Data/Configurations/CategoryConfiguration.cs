@@ -18,6 +18,7 @@ namespace MyBlog.Data.Configurations
             builder.Property(x => x.Slug).IsRequired().HasMaxLength(200);
             builder.HasIndex(x => x.Slug).IsUnique();
             builder.Property(x => x.Color).HasMaxLength(7);
+            builder.Property(x => x.Description).HasMaxLength(500);
         }
     }
 }
