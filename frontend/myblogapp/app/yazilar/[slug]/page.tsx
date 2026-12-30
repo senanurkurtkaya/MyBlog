@@ -2,12 +2,22 @@ import { getPostBySlug } from "@/lib/api/posts";
 import MarkdownContent from "@/components/MarkdownContent";
 import Image from "next/image";
 import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ApiError } from "@/lib/api/client";
 
 
 export default async function PostDetailPage(props: PageProps<"/yazilar/[slug]">) {
 
     const params = await props.params;
-    const post = await getPostBySlug(params.slug);
+    let post;
+    try {
+        post = await getPostBySlug(params.slug);
+    } catch (error) {
+        if (error instanceof ApiError && error.status === 404) {
+            notFound();
+        }
+        throw error;
+    }
     const publishedAt = post.publishedAtUtc;
     return (
         <main className=" max-w-4xl mx-auto px-6 py-10">

@@ -8,7 +8,7 @@ export interface PostCardProps {
 export default function PostCard(props: PostCardProps) {
     const post = props.post;
     return (
-        <li className=" flex flex-col bg-card border border-border rounded-2xl p-5" key={post.id}>
+        <li className=" flex flex-col bg-card border border-border rounded-2xl p-5">
             {post.coverImage && (<Image className="w-full aspect-video object-cover rounded-xl mb-4" src={post.coverImage.url} alt={post.coverImage.altText ?? ""} width={post.coverImage.width} height={post.coverImage.height}></Image>)}
             <div className="flex flex-wrap gap-2 mb-3">{post.categories.map(category =>
                 <span style={{ color: category.color ?? "var(--color-primary)" }} className="rounded-full px-3 py-1 text-xs font-medium bg-primary-soft" key={category.id}>{category.name}
