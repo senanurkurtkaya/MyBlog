@@ -19,7 +19,7 @@ const nextConfig: NextConfig = {
   images: {
     localPatterns: [
       {
-        pathname: "/media/**",
+        pathname: "/empty-cat.png",
         search: "",
       },
     ],
